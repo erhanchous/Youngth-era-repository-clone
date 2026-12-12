@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Real Conversation — Караганда</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">One Real Conversation</div>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button id="btn-ru" class="lang-btn active" data-lang="ru">RU</button>
+        <button id="btn-kk" class="lang-btn" data-lang="kk">KK</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Экран 1: Приветствие и выбор интереса -->
+    <section class="hero">
+      <h1 data-i18n="hero_title">Узнай реальные зарплаты в Караганде и поговори со специалистом</h1>
+      <p class="subtitle" data-i18n="hero_subtitle">Без регистрации и воды. Выбери интерес и посмотри 3 честных пути старта.</p>
+
+      <div class="filter-label" data-i18n="choose_interest">Выбери направление:</div>
+      <div id="interest-buttons" class="chips">
+        <button class="chip active" data-interest="all" data-i18n="interest_all">Все пути</button>
+        <button class="chip" data-interest="it" data-i18n="interest_it">IT и Цифра</button>
+        <button class="chip" data-interest="engineering" data-i18n="interest_eng">Инженерия и Производство</button>
+        <button class="chip" data-interest="business" data-i18n="interest_biz">Бизнес и Сервис</button>
+      </div>
+    </section>
+
+    <!-- Экран 2: Карточки 3 карьерных путей -->
+    <section>
+      <div class="section-head">
+        <h2 data-i18n="paths_title">Карьерные пути в Караганде</h2>
+        <span id="data-badge" class="badge" data-i18n="test_data_badge">Тестовые данные</span>
+      </div>
+      <div id="paths-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- Экран 3: Сравнение «Зарплата минус аренда» -->
+    <section id="calculator-section" class="calc-box hidden">
+      <h2 data-i18n="calc_title">Сколько остаётся на руках после аренды жилья?</h2>
+      <p class="calc-prof" id="calc-prof-name"></p>
+      <div id="calc-bars" class="calc-bars"></div>
+      <p class="calc-note" data-i18n="calc_note">* Расчёт: средняя зарплата специалиста минус аренда 1-комн. квартиры в городе.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p data-i18n="footer_privacy">Мы не собираем номера телефонов и персональные данные. Сообщение в WhatsApp ты отправляешь сам.</p>
+      <p class="team-sign">Karaganda Tigers • YouthEra Hackathon 2026</p>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
