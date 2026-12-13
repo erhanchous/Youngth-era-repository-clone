@@ -55,7 +55,7 @@ function applyLanguage() {
 
   const badge = document.getElementById("data-badge");
   if (badge) {
-    badge.textContent = appData.is_test_data ? dict.test_data_badge : dict.real_data_badge;
+    badge.style.display = "none";
   }
 }
 
@@ -143,4 +143,3 @@ function showCalculator(id) {
 }
 
 document.addEventListener("DOMContentLoaded", init);
-
