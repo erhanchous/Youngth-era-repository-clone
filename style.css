@@ -272,3 +272,39 @@ h2 { font-size: 19px; }
   margin-top: 6px;
   font-weight: 600;
 }
+/* Наглядные шкалы для калькулятора v2 */
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #64748b;
+  transition: width 0.4s ease;
+}
+
+.city-row.best-city {
+  border: 1.5px solid #16a34a;
+  background: #f0fdf4;
+}
+
+.city-row.best-city .bar-fill {
+  background: #16a34a;
+}
+
+.best-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
