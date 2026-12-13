@@ -4,6 +4,14 @@ let appData = { is_test_data: true, paths: [] };
 
 const formatMoney = (num) => num.toLocaleString("ru-RU") + " ₸";
 
+function cleanPhone(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("8")) {
+    digits = "7" + digits.slice(1);
+  }
+  return digits;
+}
+
 async function init() {
   try {
     const res = await fetch("data.json");
@@ -46,7 +54,9 @@ function applyLanguage() {
   });
 
   const badge = document.getElementById("data-badge");
-  badge.textContent = appData.is_test_data ? dict.test_data_badge : dict.real_data_badge;
+  if (badge) {
+    badge.textContent = appData.is_test_data ? dict.test_data_badge : dict.real_data_badge;
+  }
 }
 
 function renderCards() {
@@ -63,12 +73,19 @@ function renderCards() {
     const salary = currentLang === "kk" ? item.salary_range_kk : item.salary_range_ru;
     const pathText = currentLang === "kk" ? item.path_kk : item.path_ru;
 
+    const phone = cleanPhone(item.whatsapp_phone);
     const waMessage = encodeURIComponent(dict.wa_template + prof);
-    const waLink = `https://wa.me{item.whatsapp_phone}?text=${waMessage}`;
+    const waLink = `https://wa.me{phone}?text=${waMessage}`;
+
+    const isItemTest = item.is_test !== undefined ? item.is_test : appData.is_test_data;
+    const cardBadge = isItemTest
+      ? `<span class="badge" style="display:inline-block;margin-bottom:8px;">${dict.test_data_badge}</span>`
+      : "";
 
     const card = document.createElement("article");
     card.className = "card";
     card.innerHTML = `
+      ${cardBadge}
       <div class="card-top">
         <div class="card-title">${prof}</div>
         <div class="salary-tag">${salary}</div>
@@ -126,3 +143,4 @@ function showCalculator(id) {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
