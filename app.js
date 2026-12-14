@@ -80,9 +80,10 @@ function renderCards() {
     const salary = currentLang === "kk" ? item.salary_range_kk : item.salary_range_ru;
     const pathText = currentLang === "kk" ? item.path_kk : item.path_ru;
 
-    const phone = cleanPhone(item.whatsapp_phone);
-    const waMessage = encodeURIComponent(buildWaText(prof));
-    const waLink = "https://wa.me" + phone + "?text=" + waMessage;
+    const waUrl = new URL("https://wa.me");
+waUrl.pathname = "/" + phone;
+waUrl.searchParams.set("text", buildWaText(prof));
+const waLink = waUrl.toString();
 
     const isItemTest = item.is_test !== undefined ? item.is_test : appData.is_test_data;
     const cardBadge = isItemTest
