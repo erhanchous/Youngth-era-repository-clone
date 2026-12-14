@@ -1,155 +1,130 @@
-let currentLang = "ru";
-let currentInterest = "all";
-let appData = { is_test_data: true, paths: [] };
+const state = {
+  lang: "ru",
+  selectedId: "journalism",
+  liveWithParents: true,
+  data: null
+};
 
-const formatMoney = (num) => num.toLocaleString("ru-RU") + " ₸";
+const fmt = (num) => `${Math.round(num).toLocaleString("ru-RU")} ₸`;
 
-function cleanPhone(raw) {
-  let digits = String(raw || "").replace(/\D/g, "");
-  if (digits.length === 11 && digits.startsWith("8")) {
-    digits = "7" + digits.slice(1);
-  }
-  return digits;
+function currentProfession() {
+  return state.data.professions.find((p) => p.id === state.selectedId) || state.data.professions[0];
 }
 
-async function init() {
-  try {
-    const res = await fetch("data.json");
-    appData = await res.json();
-  } catch (e) {
-    console.error("Ошибка загрузки data.json:", e);
+function render() {
+  const t = window.I18N[state.lang];
+  const prof = currentProfession();
+
+  document.documentElement.lang = state.lang;
+  document.getElementById("brandText").textContent = t.brand;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+  document.getElementById("updatedBadge").textContent = `${t.updatedPrefix} ${state.data.updatedAt}`;
+  document.getElementById("stepDirectionLabel").textContent = t.stepDirection;
+  document.getElementById("cityCompareTitle").textContent = t.cityCompareTitle;
+  document.getElementById("cityCompareSub").textContent = t.cityCompareSub;
+  document.getElementById("liveWithParentsLabel").textContent = t.liveWithParents;
+  document.getElementById("contactTitle").textContent = t.contactTitle;
+  document.getElementById("copyParentsBtn").textContent = t.copyForParents;
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === state.lang);
+  });
+
+  const tabsEl = document.getElementById("professionTabs");
+  tabsEl.innerHTML = "";
+  state.data.professions.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tab-btn${p.id === prof.id ? " active" : ""}`;
+    btn.textContent = p.title[state.lang];
+    btn.onclick = () => {
+      state.selectedId = p.id;
+      document.getElementById("copyStatus").textContent = "";
+      render();
+    };
+    tabsEl.appendChild(btn);
+  });
+
+  document.getElementById("profTitle").textContent = `${prof.title[state.lang]} (${prof.cityLabel[state.lang]})`;
+  const badge = document.getElementById("profBadge");
+  badge.textContent = prof.isTestData ? t.testBadge : t.realBadge;
+  badge.className = `badge${prof.isTestData ? " test" : ""}`;
+
+  document.getElementById("startSalaryLabel").textContent = t.startSalary;
+  document.getElementById("startSalaryVal").textContent = fmt(prof.salaryStart);
+  document.getElementById("fiveYearsSalaryLabel").textContent = t.fiveYearsSalary;
+  document.getElementById("fiveYearsSalaryVal").textContent = fmt(prof.salary5Years);
+  document.getElementById("profSalaryNote").textContent = prof.salaryNote[state.lang];
+  document.getElementById("dayTitle").textContent = t.dayTitle;
+  document.getElementById("dayText").textContent = prof.dayAndPath[state.lang];
+
+  const cityGrid = document.getElementById("cityGrid");
+  cityGrid.innerHTML = "";
+  Object.entries(state.data.cities).forEach(([key, city]) => {
+    const salary = Math.round((prof.salaryStart * city.salaryFactor) / 5000) * 5000;
+    const rent = key === "karaganda" && state.liveWithParents ? 0 : city.rent1Room;
+    const leftover = salary - rent - city.livingCosts;
+
+    const card = document.createElement("div");
+    card.className = "card city-card";
+    card.innerHTML = `
+      <h3>${city.name[state.lang]}</h3>
+      <p class="note">${city.context[state.lang]}</p>
+      <div class="city-row"><span>${t.estSalary}</span><span>${fmt(salary)}</span></div>
+      <div class="city-row"><span>${t.rentRow}</span><span>${fmt(rent)}</span></div>
+      <div class="city-row"><span>${t.livingRow}</span><span>${fmt(city.livingCosts)}</span></div>
+      <div class="city-row total"><span>${t.leftoverRow}</span><span>${fmt(leftover)}</span></div>
+      <p class="note">${city.rentNote[state.lang]}</p>
+    `;
+    cityGrid.appendChild(card);
+  });
+
+  const contactBox = document.getElementById("contactBox");
+  if (prof.contact) {
+    const name = prof.contact.name[state.lang];
+    const msg = t.waTemplate(name);
+    const waUrl = `https://wa.me{prof.contact.whatsapp}?text=${encodeURIComponent(msg)}`;
+    contactBox.innerHTML = `
+      <strong>${name}</strong>
+      <p class="note">${prof.contact.limitNote[state.lang]}</p>
+      <div class="wa-preview">${msg}</div>
+      <a class="btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">${t.writeWhatsapp}</a>
+    `;
+  } else {
+    contactBox.innerHTML = `<p class="note">${t.noContact}</p>`;
   }
-  bindEvents();
-  applyLanguage();
-  renderCards();
+
+  document.getElementById("parentQuoteText").textContent = state.data.parentQuote[state.lang];
+  document.getElementById("parentQuoteAuthor").textContent = state.data.parentQuote.author[state.lang];
 }
 
-function bindEvents() {
+document.addEventListener("DOMContentLoaded", async () => {
+  const res = await fetch("data.json");
+  state.data = await res.json();
+
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentLang = btn.dataset.lang;
-      document.documentElement.lang = currentLang;
-      applyLanguage();
-      renderCards();
+      state.lang = btn.dataset.lang;
+      render();
     });
   });
 
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      currentInterest = chip.dataset.interest;
-      renderCards();
-    });
-  });
-}
-
-function applyLanguage() {
-  const dict = TRANSLATIONS[currentLang];
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.textContent = dict[key];
+  document.getElementById("parentsHousingToggle").addEventListener("change", (e) => {
+    state.liveWithParents = e.target.checked;
+    render();
   });
 
-  const badge = document.getElementById("data-badge");
-  if (badge) {
-    badge.style.display = "none";
-  }
-}
-
-function renderCards() {
-  const grid = document.getElementById("paths-grid");
-  const dict = TRANSLATIONS[currentLang];
-  grid.innerHTML = "";
-
-  const filtered = currentInterest === "all"
-    ? appData.paths
-    : appData.paths.filter((item) => item.interest === currentInterest);
-
-  filtered.slice(0, 3).forEach((item) => {
-    const prof = currentLang === "kk" ? item.profession_kk : item.profession_ru;
-    const salary = currentLang === "kk" ? item.salary_range_kk : item.salary_range_ru;
-    const pathText = currentLang === "kk" ? item.path_kk : item.path_ru;
-
-    const phone = cleanPhone(item.whatsapp_phone);
-    const waMessage = encodeURIComponent(dict.wa_template + prof);
-    const waLink = `https://wa.me{phone}?text=${waMessage}`;
-
-    const isItemTest = item.is_test !== undefined ? item.is_test : appData.is_test_data;
-    const cardBadge = isItemTest
-      ? `<span class="badge" style="display:inline-block;margin-bottom:8px;">${dict.test_data_badge}</span>`
-      : "";
-
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      ${cardBadge}
-      <div class="card-top">
-        <div class="card-title">${prof}</div>
-        <div class="salary-tag">${salary}</div>
-      </div>
-      <p class="card-path">${pathText}</p>
-      <div class="card-meta">
-        <div><strong>${dict.specialist_label}:</strong> ${item.specialist_name}</div>
-        <div><strong>${dict.source_label}:</strong> ${item.source} (${item.date})</div>
-      </div>
-      <div class="card-actions">
-        <button class="btn btn-calc" onclick="showCalculator(${item.id})">${dict.btn_compare}</button>
-        <a class="btn btn-wa" href="${waLink}" target="_blank" rel="noopener noreferrer">${dict.btn_whatsapp}</a>
-      </div>
-    `;
-    grid.appendChild(card);
+  document.getElementById("copyParentsBtn").addEventListener("click", async () => {
+    const t = window.I18N[state.lang];
+    const prof = currentProfession();
+    const krg = state.data.cities.karaganda;
+    const rent = state.liveWithParents ? 0 : krg.rent1Room;
+    const left = prof.salaryStart - rent - krg.livingCosts;
+    const summary = `${prof.title[state.lang]}: ${t.startSalary} ${fmt(prof.salaryStart)}, ${t.fiveYearsSalary} ${fmt(prof.salary5Years)}. ${krg.name[state.lang]} (${t.rentRow} ${fmt(rent)}, ${t.livingRow} ${fmt(krg.livingCosts)}) → ${t.leftoverRow}: ${fmt(left)}.`;
+    await navigator.clipboard.writeText(summary);
+    document.getElementById("copyStatus").textContent = t.copiedMsg;
   });
-}
 
-function showCalculator(id) {
-  const item = appData.paths.find((p) => p.id === id);
-  if (!item) return;
-
-  const dict = TRANSLATIONS[currentLang];
-  const section = document.getElementById("calculator-section");
-  const profName = document.getElementById("calc-prof-name");
-  const bars = document.getElementById("calc-bars");
-
-  profName.textContent = currentLang === "kk" ? item.profession_kk : item.profession_ru;
-
-  const cities = [
-    { name: dict.city_krg, sal: item.salary_krg, rent: item.rent_krg },
-    { name: dict.city_ast, sal: item.salary_ast, rent: item.rent_ast },
-    { name: dict.city_ala, sal: item.salary_ala, rent: item.rent_ala }
-  ];
-
-  const nets = cities.map((c) => Math.max(0, c.sal - c.rent));
-  const maxNet = Math.max(...nets, 1);
-  const bestLabel = currentLang === "kk" ? "Ең тиімді" : "Выгоднее всего";
-
-  bars.innerHTML = cities
-    .map((c) => {
-      const net = Math.max(0, c.sal - c.rent);
-      const percent = Math.round((net / maxNet) * 100);
-      const isBest = net === maxNet;
-
-      return `
-        <div class="city-row ${isBest ? "best-city" : ""}">
-          <div class="city-head">
-            <span>${c.name}${isBest ? `<span class="best-badge">${bestLabel}</span>` : ""}</span>
-            <span>${dict.net_label}: ${formatMoney(net)}</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: ${percent}%"></div>
-          </div>
-          <div class="city-detail">
-            ${dict.salary_label}: ${formatMoney(c.sal)} − ${dict.rent_label}: ${formatMoney(c.rent)}
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  section.classList.remove("hidden");
-  section.scrollIntoView({ behavior: "smooth" });
-}
-
-document.addEventListener("DOMContentLoaded", init);
+  render();
+});
