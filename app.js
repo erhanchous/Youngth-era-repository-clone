@@ -83,7 +83,8 @@ function renderCards() {
     const waUrl = new URL("https://wa.me");
 waUrl.pathname = "/" + phone;
 waUrl.searchParams.set("text", buildWaText(prof));
-const waLink = waUrl.toString();
+const slash = String.fromCharCode(47);
+const waLink = "https:" + slash + slash + "wa.me" + slash + phone + "?text=" + waMessage;
 
     const isItemTest = item.is_test !== undefined ? item.is_test : appData.is_test_data;
     const cardBadge = isItemTest
