@@ -1,83 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Маршрут после школы · Караганда</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Real Conversation — Караганда</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <span id="brandText" class="brand"></span>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="ru">RU</button>
-        <button type="button" class="lang-btn" data-lang="kk">KK</button>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">One Real Conversation</div>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button id="btn-ru" class="lang-btn active" data-lang="ru">RU</button>
+        <button id="btn-kk" class="lang-btn" data-lang="kk">KK</button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- Экран 1: Приветствие и выбор интереса -->
     <section class="hero">
-      <h1 id="heroTitle"></h1>
-      <p id="heroSubtitle" class="subtitle"></p>
-      <span id="updatedBadge" class="meta-pill"></span>
-    </section>
+      <h1 data-i18n="hero_title">Узнай реальные зарплаты в Караганде и поговори со специалистом</h1>
+      <p class="subtitle" data-i18n="hero_subtitle">Без регистрации и воды. Выбери интерес и посмотри 3 честных пути старта.</p>
 
-    <section class="panel" aria-labelledby="stepDirectionLabel">
-      <h2 id="stepDirectionLabel" class="section-title"></h2>
-      <div id="professionTabs" class="tabs"></div>
-
-      <div id="professionCard" class="card">
-        <div class="card-head">
-          <h3 id="profTitle"></h3>
-          <span id="profBadge" class="badge"></span>
-        </div>
-
-        <div class="salary-grid">
-          <div class="stat">
-            <span id="startSalaryLabel" class="stat-label"></span>
-            <strong id="startSalaryVal" class="stat-val"></strong>
-          </div>
-          <div class="stat">
-            <span id="fiveYearsSalaryLabel" class="stat-label"></span>
-            <strong id="fiveYearsSalaryVal" class="stat-val"></strong>
-          </div>
-        </div>
-        <p id="profSalaryNote" class="note"></p>
-
-        <div class="day-box">
-          <h4 id="dayTitle"></h4>
-          <p id="dayText"></p>
-        </div>
-
-        <div class="actions">
-          <button type="button" id="copyParentsBtn" class="btn secondary"></button>
-          <span id="copyStatus" class="copy-status" role="status" aria-live="polite"></span>
-        </div>
+      <div class="filter-label" data-i18n="choose_interest">Выбери направление:</div>
+      <div id="interest-buttons" class="chips">
+        <button class="chip active" data-interest="all" data-i18n="interest_all">Все пути</button>
+        <button class="chip" data-interest="it" data-i18n="interest_it">IT и Цифра</button>
+        <button class="chip" data-interest="engineering" data-i18n="interest_eng">Инженерия и Производство</button>
+        <button class="chip" data-interest="business" data-i18n="interest_biz">Бизнес и Сервис</button>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="cityCompareTitle">
-      <h2 id="cityCompareTitle" class="section-title"></h2>
-      <p id="cityCompareSub" class="note"></p>
-      <label class="toggle-row">
-        <input type="checkbox" id="parentsHousingToggle" checked>
-        <span id="liveWithParentsLabel"></span>
-      </label>
-      <div id="cityGrid" class="city-grid"></div>
+    <!-- Экран 2: Карточки 3 карьерных путей -->
+    <section>
+      <div class="section-head">
+        <h2 data-i18n="paths_title">Карьерные пути в Караганде</h2>
+        <span id="data-badge" class="badge" data-i18n="test_data_badge">Тестовые данные</span>
+      </div>
+      <div id="paths-grid" class="cards-grid"></div>
     </section>
 
-    <section class="panel" aria-labelledby="contactTitle">
-      <h2 id="contactTitle" class="section-title"></h2>
-      <div id="contactBox" class="card"></div>
+    <!-- Экран 3: Сравнение «Зарплата минус аренда» -->
+    <section id="calculator-section" class="calc-box hidden">
+      <h2 data-i18n="calc_title">Сколько остаётся на руках после аренды жилья?</h2>
+      <p class="calc-prof" id="calc-prof-name"></p>
+      <div id="calc-bars" class="calc-bars"></div>
+      <p class="calc-note" data-i18n="calc_note">* Расчёт: средняя зарплата специалиста минус аренда 1-комн. квартиры в городе.</p>
     </section>
-
-    <footer class="parent-quote">
-      <blockquote id="parentQuoteText"></blockquote>
-      <p id="parentQuoteAuthor" class="note"></p>
-    </footer>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p data-i18n="footer_privacy">Мы не собираем номера телефонов и персональные данные. Сообщение в WhatsApp ты отправляешь сам.</p>
+      <p class="team-sign">Karaganda Tigers • YouthEra Hackathon 2026</p>
+    </div>
+  </footer>
 
   <script src="i18n.js"></script>
   <script src="app.js"></script>
