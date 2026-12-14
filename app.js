@@ -121,14 +121,24 @@ function showCalculator(id) {
     { name: dict.city_ala, sal: item.salary_ala, rent: item.rent_ala }
   ];
 
+  const nets = cities.map((c) => Math.max(0, c.sal - c.rent));
+  const maxNet = Math.max(...nets, 1);
+  const bestLabel = currentLang === "kk" ? "Ең тиімді" : "Выгоднее всего";
+
   bars.innerHTML = cities
     .map((c) => {
-      const net = c.sal - c.rent;
+      const net = Math.max(0, c.sal - c.rent);
+      const percent = Math.round((net / maxNet) * 100);
+      const isBest = net === maxNet;
+
       return `
-        <div class="city-row">
+        <div class="city-row ${isBest ? "best-city" : ""}">
           <div class="city-head">
-            <span>${c.name}</span>
+            <span>${c.name}${isBest ? `<span class="best-badge">${bestLabel}</span>` : ""}</span>
             <span>${dict.net_label}: ${formatMoney(net)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${percent}%"></div>
           </div>
           <div class="city-detail">
             ${dict.salary_label}: ${formatMoney(c.sal)} − ${dict.rent_label}: ${formatMoney(c.rent)}
