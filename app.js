@@ -1,6 +1,6 @@
 let currentLang = "ru";
 let currentInterest = "all";
-let appData = { is_test_data: true, paths: [] };
+let appData = { is_test_data: false, paths: [] };
 
 const formatMoney = (num) => num.toLocaleString("ru-RU") + " ₸";
 
@@ -10,6 +10,13 @@ function cleanPhone(raw) {
     digits = "7" + digits.slice(1);
   }
   return digits;
+}
+
+function buildWaText(prof) {
+  if (currentLang === "kk") {
+    return `Сәлеметсіз бе! Менің атым [Аты], Қарағандыда [сынып]-сыныпта оқимын. Қазір «${prof}» бағытын қарастырып жүрмін, әзірге ақпарат жинап жатырмын. Жұмысыңыз туралы екі-үш сұрақ қоюға қашан ыңғайлы болады?`;
+  }
+  return `Здравствуйте! Меня зовут [Имя], я учусь в [класс] классе в Караганде. Сейчас присматриваюсь к вашей сфере и будущей профессии («${prof}»), но пока только собираю информацию. Подскажите, пожалуйста, когда можно задать вам пару вопросов о вашей работе?`;
 }
 
 async function init() {
@@ -74,8 +81,8 @@ function renderCards() {
     const pathText = currentLang === "kk" ? item.path_kk : item.path_ru;
 
     const phone = cleanPhone(item.whatsapp_phone);
-    const waMessage = encodeURIComponent(dict.wa_template + prof);
-    const waLink = `https://wa.me{phone}?text=${waMessage}`;
+    const waMessage = encodeURIComponent(buildWaText(prof));
+    const waLink = "https://wa.me" + phone + "?text=" + waMessage;
 
     const isItemTest = item.is_test !== undefined ? item.is_test : appData.is_test_data;
     const cardBadge = isItemTest
@@ -116,37 +123,52 @@ function showCalculator(id) {
   profName.textContent = currentLang === "kk" ? item.profession_kk : item.profession_ru;
 
   const cities = [
-    { name: dict.city_krg, sal: item.salary_krg, rent: item.rent_krg },
-    { name: dict.city_ast, sal: item.salary_ast, rent: item.rent_ast },
-    { name: dict.city_ala, sal: item.salary_ala, rent: item.rent_ala }
+    { name: dict.city_krg, sal: item.salary_krg, rent: item.rent_krg, living: 85000 },
+    { name: dict.city_ast, sal: item.salary_ast, rent: item.rent_ast, living: 115000 },
+    { name: dict.city_ala, sal: item.salary_ala, rent: item.rent_ala, living: 120000 }
   ];
 
   const nets = cities.map((c) => Math.max(0, c.sal - c.rent));
   const maxNet = Math.max(...nets, 1);
-  const bestLabel = currentLang === "kk" ? "Ең тиімді" : "Выгоднее всего";
+  const bestLabel = currentLang === "kk" ? "Жалдаудан кейінгі қалдық жоғарырақ" : "Выше остаток после аренды";
+  const livingLabel = currentLang === "kk" ? "Көлік және тамақ (шамамен)" : "Транспорт и питание (ориентир)";
+  const copyBtnText = currentLang === "kk" ? "Ата-анамен талқылау (көшіру)" : "Обсудить с родителями (скопировать)";
+  const copiedText = currentLang === "kk" ? "Көшірілді!" : "Скопировано!";
 
-  bars.innerHTML = cities
-    .map((c) => {
-      const net = Math.max(0, c.sal - c.rent);
-      const percent = Math.round((net / maxNet) * 100);
-      const isBest = net === maxNet;
+  bars.innerHTML =
+    cities
+      .map((c) => {
+        const net = Math.max(0, c.sal - c.rent);
+        const percent = Math.round((net / maxNet) * 100);
+        const isBest = net === maxNet;
 
-      return `
-        <div class="city-row ${isBest ? "best-city" : ""}">
-          <div class="city-head">
-            <span>${c.name}${isBest ? `<span class="best-badge">${bestLabel}</span>` : ""}</span>
-            <span>${dict.net_label}: ${formatMoney(net)}</span>
+        return `
+          <div class="city-row ${isBest ? "best-city" : ""}">
+            <div class="city-head">
+              <span>${c.name}${isBest ? `<span class="best-badge">${bestLabel}</span>` : ""}</span>
+              <span>${dict.net_label}: ${formatMoney(net)}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${percent}%"></div>
+            </div>
+            <div class="city-detail">
+              ${dict.salary_label}: ${formatMoney(c.sal)} − ${dict.rent_label}: ${formatMoney(c.rent)} · ${livingLabel}: ~${formatMoney(c.living)}
+            </div>
           </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: ${percent}%"></div>
-          </div>
-          <div class="city-detail">
-            ${dict.salary_label}: ${formatMoney(c.sal)} − ${dict.rent_label}: ${formatMoney(c.rent)}
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+        `;
+      })
+      .join("") +
+    `<div style="margin-top:12px;"><button type="button" class="btn btn-calc" id="copy-parents-btn">${copyBtnText}</button></div>`;
+
+  const copyBtn = document.getElementById("copy-parents-btn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const title = currentLang === "kk" ? item.profession_kk : item.profession_ru;
+      const summary = `${title}: ${dict.city_krg} (${formatMoney(item.salary_krg)} − ${formatMoney(item.rent_krg)}), ${dict.city_ast} (${formatMoney(item.salary_ast)} − ${formatMoney(item.rent_ast)}), ${dict.city_ala} (${formatMoney(item.salary_ala)} − ${formatMoney(item.rent_ala)}).`;
+      await navigator.clipboard.writeText(summary);
+      copyBtn.textContent = copiedText;
+    });
+  }
 
   section.classList.remove("hidden");
   section.scrollIntoView({ behavior: "smooth" });
